@@ -8,7 +8,7 @@
 public class DerivativeProblem extends PracticeProblem {
     
     public DerivativeProblem(MathFunction function, double difficulty) {
-        super(function, difficulty, ProblemType.INTEGRAL);
+        super(function, difficulty, ProblemType.DERIVATIVE);
     }
 
     public String getPrompt() {

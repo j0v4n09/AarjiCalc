@@ -198,7 +198,10 @@ public class QuestionPanel extends JPanel {
         if (correct) {
             resultLabel.setText("Correct!");
         } else {
-            resultLabel.setText("Incorrect. Answer: " + q.getAnswer());
+            String answer = q.hasBackend()
+                ? q.getPracticeProblem().getCorrectAnswer().toString()
+                : q.getAnswer();
+            resultLabel.setText("Incorrect. Answer: " + answer);
         }
     
         if(answerListener != null) {

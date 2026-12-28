@@ -52,7 +52,9 @@ public class PowerFunction extends MathFunction {
             Polynomial p = (Polynomial) base;
             if(p.degree() == 1 && p.getCoefficients().get(0) == 0.0
                                && p.getCoefficients().get(1) == 1.0) {
-                // ∫]integral of x^n dx = x^(n+1)/(n+1)
+                // ∫x^-1 dx = ln(x), the one case the power rule misses
+                if(exponent == -1.0) return new LogFunction(Math.E, coefficient);
+                // ∫x^n dx = x^(n+1)/(n+1)
                 return new PowerFunction(base, exponent + 1, coefficient / (exponent + 1));
             }
         }

@@ -67,8 +67,7 @@ public class ReimannVisualizer extends JFrame {
         backBtn.addActionListener(e -> {
             home.setVisible(true);
             stopMusic();
-            CalcRunner.backgroundMusic.setFramePosition(0);
-            CalcRunner.backgroundMusic.start();
+            CalcRunner.resumeMusic();
             dispose();
         });
         

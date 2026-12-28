@@ -20,9 +20,8 @@ public class TaylorVisualizer extends JFrame {
 
         backBtn.addActionListener(e -> {
             home.setVisible(true);
-            backgroundMusic.stop();
-            CalcRunner.backgroundMusic.setFramePosition(0);
-            CalcRunner.backgroundMusic.start();
+            if(backgroundMusic != null) backgroundMusic.stop();
+            CalcRunner.resumeMusic();
             dispose();
         });
         

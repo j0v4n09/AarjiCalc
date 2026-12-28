@@ -8,7 +8,7 @@
 public class IntegralProblem extends PracticeProblem {
     
     public IntegralProblem(MathFunction function, double difficulty) {
-        super(function, difficulty, ProblemType.DERIVATIVE);
+        super(function, difficulty, ProblemType.INTEGRAL);
     }
 
     public String getPrompt() {

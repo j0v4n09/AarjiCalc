@@ -69,7 +69,15 @@ public class InputParser {
      * from here through the recursive chain.
      */
     public MathFunction parse() {
-        return parseExpr();
+        MathFunction result = parseExpr();
+        
+        // after parsing, we should be at EOF
+        // if not, something was leftover (e.g. "x)")
+        if(current().type != TokenType.EOF) {
+            throw new DomainError("Unexpected token: " + current().type +
+                " at position " + pos);
+        }
+        return result;
     }
 
     /**
@@ -108,12 +116,15 @@ public class InputParser {
      * CompositeFunction(CompositeFunction(2, x, MULTIPLY), sin(x), DIVIDE)
      */
     private MathFunction parseTerm() {
+        // get the left side
         MathFunction left = parseFactor();
 
+        // keep consuming * and / as long as they appear
+        // two factors side by side also count as multiplication
         while(current().type == TokenType.MULTIPLY ||
-              current().type == TokenType.DIVIDE) {
+              current().type == TokenType.DIVIDE || startsFactor()) {
 
-            TokenType opType = consume().type;
+            TokenType opType = startsFactor() ? TokenType.MULTIPLY : consume().type;
             Operation op = (opType == TokenType.MULTIPLY) ?
                             Operation.MULTIPLY : Operation.DIVIDE;
 
@@ -130,35 +141,70 @@ public class InputParser {
      * a Polynomial with the right coefficient pattern. If the base is
      * something more complex like sin(x), it wraps it in a PowerFunction.
      *
-     * Only handles integer exponents for now. Something like x^2.5 would
-     * need additional work.
+     * A constant base with x in the exponent, like e^(x^2), becomes an
+     * ExponentialFunction. x^x is not supported.
      */
     private MathFunction parseFactor() {
         MathFunction base = parseBase();
+        if(current().type != TokenType.CARET) return base;
+        consume(); // eat ^
 
-        if(current().type == TokenType.CARET) {
-            consume(); // step past the caret
-            if(current().type == TokenType.NUMBER) {
-                double exp = consume().value;
-
-                // plain x raised to a power becomes a Polynomial
-                // for example x^3 becomes [0, 0, 0, 1]
-                if(base instanceof Polynomial && 
-                   ((Polynomial)base).degree() <= 1) {
-                    int n = (int) exp;
-                    List<Double> coeffs = new ArrayList<>();
-                    for(int i = 0; i < n; i++) coeffs.add(0.0);
-                    coeffs.add(1.0);
-                    return new Polynomial(coeffs);
-                }
-
-                // anything else raised to a power uses PowerFunction
-                // for example sin(x)^2 becomes PowerFunction(sin, 2.0)
-                return new PowerFunction(base, exp);
-            }
+        boolean negative = false;
+        if(current().type == TokenType.MINUS &&
+           tokens.get(pos + 1).type == TokenType.NUMBER) {
+            consume(); // eat -
+            negative = true;
         }
 
-        return base;
+        // number exponent: x^3, sin(x)^2, x^-1
+        if(current().type == TokenType.NUMBER) {
+            double exp = consume().value;
+            if(negative) exp = -exp;
+            if(isConstant(base)) {
+                return new Polynomial(Arrays.asList(Math.pow(base.evaluate(0), exp)));
+            }
+            // plain x to a whole power -> Polynomial
+            if(isPlainX(base) && exp >= 0 && exp == Math.floor(exp)) {
+                List<Double> coeffs = new ArrayList<>();
+                for(int i = 0; i < (int) exp; i++) coeffs.add(0.0);
+                coeffs.add(1.0);
+                return new Polynomial(coeffs);
+            }
+            return new PowerFunction(base, exp);
+        }
+
+        // function exponent: e^x, e^(x^2), 2^(3x)
+        MathFunction exponent = parseFactor();
+        if(isConstant(base)) {
+            return new ExponentialFunction(base.evaluate(0), 1.0, exponent);
+        }
+        if(isConstant(exponent)) {
+            return new PowerFunction(base, exponent.evaluate(0));
+        }
+        throw new DomainError("Exponents like " + base + "^(" + exponent +
+            ") are not supported");
+    }
+
+    private boolean startsFactor() {
+        switch(current().type) {
+            case NUMBER: case VARIABLE: case LPAREN:
+            case SIN: case COS: case TAN: case SEC: case CSC: case COT:
+            case EXP: case LN: case LOG:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean isConstant(MathFunction f) {
+        return f instanceof Polynomial && ((Polynomial) f).degree() == 0;
+    }
+
+    private boolean isPlainX(MathFunction f) {
+        if(!(f instanceof Polynomial)) return false;
+        Polynomial p = (Polynomial) f;
+        return p.degree() == 1 && p.getCoefficients().get(0) == 0.0
+                               && p.getCoefficients().get(1) == 1.0;
     }
 
     /**

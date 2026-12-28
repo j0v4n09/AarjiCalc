@@ -108,7 +108,8 @@ public class ExponentialFunction extends MathFunction
         // format coefficient — skip 1, show - for -1, otherwise show the number
         if(c == 1.0)       sb.append("");
         else if(c == -1.0) sb.append("-");
-        else               sb.append(c);
+        else if(b == Math.E) sb.append(c);
+        else sb.append(c + " * "); // keep "0.69 * 2.0^x" readable
         
         String baseStr = (b == Math.E) ? "e" : String.valueOf(b);
         String exp     = (i != null) ? "(" + i.toString() + ")" : "x";

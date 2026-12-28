@@ -412,4 +412,71 @@ public class CalcTest
         assertTrue(Math.abs(s1   - exact) > Math.abs(s01  - exact));
         assertTrue(Math.abs(s01  - exact) > Math.abs(s001 - exact));
     }
+
+    private MathFunction parse(String s)
+    {
+        return new InputParser(new Tokenizer(s).tokenize()).parse();
+    }
+
+    @Test
+    public void testParseExponentials()
+    {
+        assertEquals(Math.E, parse("e^x").evaluate(1), TOLERANCE);
+        assertEquals(Math.exp(4), parse("e^(x^2)").evaluate(2), TOLERANCE);
+        assertEquals(8.0, parse("2^x").evaluate(3), TOLERANCE);
+        assertEquals(4 * Math.exp(4), parse("e^(x^2)").getDerivative().evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testParsePowers()
+    {
+        assertEquals(9.0, parse("3^2").evaluate(5), TOLERANCE);
+        assertEquals(36.0, parse("(2x)^2").evaluate(3), TOLERANCE);
+        assertEquals(0.5, parse("x^-1").evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testImplicitMultiplication()
+    {
+        assertEquals(2.0, parse("2cos(x)").evaluate(0), TOLERANCE);
+        assertEquals(6.0, parse("2(x+1)").evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testLeftoverInputIsRejected()
+    {
+        assertThrows(DomainError.class, () -> parse("x)"));
+    }
+
+    @Test
+    public void testLogChainRule()
+    {
+        // d/dx ln(2x+3) = 2/(2x+3)
+        assertEquals(0.4, parse("ln(2x+3)").getDerivative().evaluate(1), TOLERANCE);
+    }
+
+    @Test
+    public void testLogIntegralKeepsCoefficient()
+    {
+        // integral of 3ln(x) = 3x*ln(x) - 3x
+        MathFunction i = new LogFunction(Math.E, 3.0).getIntegral();
+        assertEquals(6 * Math.log(2) - 6, i.evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testPracticeAcceptsItsOwnAnswers()
+    {
+        for(int n = 0; n < 2000; n++) {
+            PracticeProblem p = ProblemGenerator.generate(1 + n % 10);
+            MathFunction typed = parse(p.getCorrectAnswer().toString());
+            assertTrue(p.checkAnswer(typed));
+        }
+    }
+
+    @Test
+    public void testPracticeRejectsWrongAnswers()
+    {
+        PracticeProblem p = new DerivativeProblem(parse("e^x"), 5);
+        assertFalse(p.checkAnswer(parse("x")));
+    }
 }

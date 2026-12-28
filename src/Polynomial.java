@@ -184,8 +184,8 @@ public class Polynomial extends MathFunction
                     // whole number, show as int for cleanliness
                     sb.append((int) coeff);
                 } else {
-                    // decimal, use scientific notation for compactness
-                    sb.append(String.format("%.2e", Math.abs(coeff)));
+                    // decimal, trimmed; see formatDecimal
+                    sb.append(formatDecimal(Math.abs(coeff)));
                 }
             }
             
@@ -198,5 +198,12 @@ public class Polynomial extends MathFunction
         // if nothing was appended, the polynomial is zero
         if(sb.length() == 0) return "0";
         return sb.toString();
+    }
+
+    /** Up to 6 decimals without trailing zeros; tiny values like 2.51e-08 stay scientific. */
+    private static String formatDecimal(double d) {
+        if(d < 0.001) return String.format("%.2e", d);
+        return new java.math.BigDecimal(d).setScale(6, java.math.RoundingMode.HALF_UP)
+                                          .stripTrailingZeros().toPlainString();
     }
 }

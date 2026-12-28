@@ -223,6 +223,15 @@ public class Tokenizer {
             pos++;
         }
 
+        // scientific notation in the form this app prints, e.g. 2.51e-08.
+        // Anything else, like 2e-x or 3e^x, still means the constant e.
+        java.util.regex.Matcher m = java.util.regex.Pattern
+            .compile("e[+-]\\d\\d(?!\\d)").matcher(input).region(pos, input.length());
+        if(sb.indexOf(".") >= 0 && m.lookingAt()) {
+            sb.append(m.group());
+            pos += m.group().length();
+        }
+
         // convert accumulated string to double and wrap in token
         return new Token(TokenType.NUMBER, Double.parseDouble(sb.toString()));
     }

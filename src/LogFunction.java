@@ -66,28 +66,16 @@ public class LogFunction extends MathFunction {
      */
     public MathFunction getDerivative() 
     {
-        // x as a polynomial, the denominator in 1/x
-        List<Double> x = new ArrayList<>();
-        x.add(0.0);
-        x.add(1.0);
-
-        // for no inner or linear inner: d/dx[ln(ax+b)] = 1/x
-        // the 'a' from the chain rule cancels with the 'a' in the denominator
-        if(inner == null || (inner instanceof Polynomial && ((Polynomial)inner).degree() == 1))
+        // d/dx[c * log_b(u)] = (c / ln b) * u' / u
+        double scale = (b == Math.E) ? coefficient : coefficient / Math.log(b);
+        MathFunction constant = new Polynomial(Arrays.asList(scale));
+        if(inner == null)
         {
-            // adjust coefficient for non-natural log bases
-            double adjustedCoeff = (b == Math.E) ? coefficient : coefficient / Math.log(b);
-            List<Double> c = new ArrayList<>();
-            c.add(adjustedCoeff);
-            
-            // return adjustedCoeff / x
-            return new CompositeFunction(new Polynomial(c), new Polynomial(x), Operation.DIVIDE);
+            return new CompositeFunction(constant, new Polynomial(Arrays.asList(0.0, 1.0)), Operation.DIVIDE);
         }
-        else
-        {
-            // general chain rule: d/dx[ln(f(x))] = f'(x) / f(x)
-            return new CompositeFunction(inner.getDerivative(), inner, Operation.DIVIDE);
-        }
+        MathFunction top = inner.getDerivative();
+        if(scale != 1.0) top = new CompositeFunction(constant, top, Operation.MULTIPLY);
+        return new CompositeFunction(top, inner, Operation.DIVIDE);
     }
 
     /**
@@ -110,7 +98,7 @@ public class LogFunction extends MathFunction {
         if(inner == null)
         {
             // second term coefficient: 1 for ln, 1/ln(b) for other bases
-            double secondCoeff = (b == Math.E) ? 1.0 : 1.0 / Math.log(b);
+            double secondCoeff = (b == Math.E) ? coefficient : coefficient / Math.log(b);
             List<Double> xScaled = new ArrayList<>();
             xScaled.add(0.0);
             xScaled.add(secondCoeff); // secondCoeff * x

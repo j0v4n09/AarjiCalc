@@ -42,8 +42,8 @@ public class TaylorProblem extends PracticeProblem
         
         for(double x : testPoints) {
             try {
-                double userVal = userAnswer.evaluate(x);
-                double correctVal = correct.evaluate(x);
+                double userVal = userAnswer.evaluate(center + x);
+                double correctVal = correct.evaluate(center + x);
                 if(Math.abs(userVal - correctVal) > tolerance) {
                     return false;
                 }

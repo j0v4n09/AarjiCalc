@@ -2,24 +2,39 @@ import javax.swing.*;
 import java.awt.*;
 import java.net.URL;
 import javax.sound.sampled.*;
-import mayflower.*;
 
 public class CalcRunner {
     public static Clip backgroundMusic;
 
-    public static void main(String[] args) {
-        
+    /** Plays theme.wav if it is in the project folder. The app works without it. */
+    private static void startMusic() {
         try {
-            URL url = CalcRunner.class.getResource("Main Theme - The Legend of Zelda_ Tears of the Kingdom 4.wav");
+            URL url = CalcRunner.class.getResource("theme.wav");
             if(url == null) return; // no file, skip
             AudioInputStream audio = AudioSystem.getAudioInputStream(url);
             backgroundMusic = AudioSystem.getClip();
             backgroundMusic.open(audio);
             backgroundMusic.loop(Clip.LOOP_CONTINUOUSLY); // loops forever
-            backgroundMusic.start();
         } catch(Exception e) {
             System.out.println("Music failed: " + e.getMessage());
+            backgroundMusic = null;
         }
+    }
+
+    private static void stopMusic() {
+        if(backgroundMusic != null) backgroundMusic.stop();
+    }
+
+    /** Restarts the launcher music when a window's Back button is pressed. */
+    public static void resumeMusic() {
+        if(backgroundMusic == null) return;
+        backgroundMusic.setFramePosition(0);
+        backgroundMusic.start();
+    }
+
+    public static void main(String[] args) {
+        
+        startMusic();
 
         SwingUtilities.invokeLater(() -> {
             // main launcher window
@@ -58,26 +73,26 @@ public class CalcRunner {
 
             // actions
             riemannBtn.addActionListener(e -> {
-                backgroundMusic.stop();
+                stopMusic();
                 launcher.setVisible(false);
                 new ReimannVisualizer(launcher).setVisible(true);
             });
 
             taylorBtn.addActionListener(e -> {
-                backgroundMusic.stop();
+                stopMusic();
                 launcher.setVisible(false);
                 new TaylorVisualizer(launcher).setVisible(true);
             });
 
             practiceBtn.addActionListener(e -> {
-                backgroundMusic.stop();
+                stopMusic();
                 launcher.setVisible(false);
                 home frame = new home(launcher);
                 frame.setVisible(true);
             });
             
             derivBtn.addActionListener(e -> {
-                backgroundMusic.stop();
+                stopMusic();
                 launcher.setVisible(false);
                 new DerivativeVisualizer(launcher).setVisible(true);
             });

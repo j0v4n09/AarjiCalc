@@ -28,14 +28,18 @@ public abstract class PracticeProblem implements Comparable<PracticeProblem> {
     public boolean checkAnswer(MathFunction userAnswer) {
         double[] testPoints = {-1.0, 0.5, 2.0};
         MathFunction correct = getCorrectAnswer();
+        int checked = 0;
         for(double x : testPoints) {
-            // what's the condition to return false?
-            if(Math.abs(userAnswer.evaluate(x)-correct.evaluate(x))>tolerance) 
-            {
-                return false;
+            double expected;
+            try {
+                expected = correct.evaluate(x);
+            } catch(MathError e) {
+                continue; // e.g. ln(x) at x=-1: the real answer has no value here
             }
+            if(!(Math.abs(userAnswer.evaluate(x) - expected) <= tolerance)) return false;
+            checked++;
         }
-        return true;
+        return checked > 0;
     }
 
     public int compareTo(PracticeProblem other) {
