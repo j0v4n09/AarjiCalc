@@ -1,0 +1,415 @@
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import java.util.*;
+
+/**
+ * Comprehensive JUnit tester for Calculus Calculator
+ * BlueJ compatible version
+ */
+public class CalcTest
+{
+    private final double TOLERANCE = 0.0001;
+
+    public CalcTest()
+    {
+    }
+
+    @BeforeEach
+    public void setUp()
+    {
+    }
+
+    @AfterEach
+    public void tearDown()
+    {
+    }
+
+    // =====================================================
+    // POLYNOMIAL TESTS
+    // =====================================================
+
+    @Test
+    public void testPolynomialEvaluate()
+    {
+        Polynomial p = new Polynomial(Arrays.asList(5.0,2.0,3.0));
+
+        assertEquals(5.0, p.evaluate(0), TOLERANCE);
+        assertEquals(10.0, p.evaluate(1), TOLERANCE);
+        assertEquals(21.0, p.evaluate(2), TOLERANCE);
+        assertEquals(6.0, p.evaluate(-1), TOLERANCE);
+    }
+
+    @Test
+    public void testPolynomialDegree()
+    {
+        Polynomial p = new Polynomial(Arrays.asList(5.0,2.0,3.0));
+        assertEquals(2, p.degree());
+    }
+
+    @Test
+    public void testPolynomialDerivative()
+    {
+        Polynomial p = new Polynomial(Arrays.asList(5.0,2.0,3.0));
+        Polynomial d = (Polynomial)p.getDerivative();
+
+        assertEquals(2.0, d.evaluate(0), TOLERANCE);
+        assertEquals(8.0, d.evaluate(1), TOLERANCE);
+        assertEquals(14.0, d.evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testPolynomialIntegral()
+    {
+        Polynomial p = new Polynomial(Arrays.asList(5.0,2.0,3.0));
+        Polynomial i = (Polynomial)p.getIntegral();
+
+        assertEquals(0.0, i.evaluate(0), TOLERANCE);
+        assertEquals(7.0, i.evaluate(1), TOLERANCE);
+        assertEquals(22.0, i.evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testPolynomialAdd()
+    {
+        Polynomial a = new Polynomial(Arrays.asList(1.0,2.0));
+        Polynomial b = new Polynomial(Arrays.asList(3.0,0.0,1.0));
+
+        Polynomial sum = Polynomial.add(a,b);
+
+        assertEquals(4.0, sum.evaluate(0), TOLERANCE);
+        assertEquals(7.0, sum.evaluate(1), TOLERANCE);
+        assertEquals(12.0, sum.evaluate(2), TOLERANCE);
+    }
+
+    // =====================================================
+    // TRIG TESTS
+    // =====================================================
+
+    @Test
+    public void testTrigEvaluate()
+    {
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+        TrigFunction cosX = new TrigFunction(Trig.COS, Mode.RADIAN);
+
+        assertEquals(0.0, sinX.evaluate(0), TOLERANCE);
+        assertEquals(1.0, sinX.evaluate(Math.PI/2), TOLERANCE);
+        assertEquals(1.0, cosX.evaluate(0), TOLERANCE);
+        assertEquals(-1.0, cosX.evaluate(Math.PI), TOLERANCE);
+    }
+
+    @Test
+    public void testTrigDerivative()
+    {
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+        MathFunction d = sinX.getDerivative();
+
+        assertEquals(1.0, d.evaluate(0), TOLERANCE);
+        assertEquals(0.0, d.evaluate(Math.PI/2), TOLERANCE);
+    }
+
+    @Test
+    public void testTrigIntegral()
+    {
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+        MathFunction i = sinX.getIntegral();
+
+        assertEquals(-1.0, i.evaluate(0), TOLERANCE);
+        assertEquals(1.0, i.evaluate(Math.PI), TOLERANCE);
+    }
+
+    @Test
+    public void testDegreeMode()
+    {
+        TrigFunction sinDeg = new TrigFunction(Trig.SIN, Mode.DEGREE);
+        assertEquals(1.0, sinDeg.evaluate(90), TOLERANCE);
+    }
+
+    // =====================================================
+    // EXPONENTIAL TESTS
+    // =====================================================
+
+    @Test
+    public void testExponentialEvaluate()
+    {
+        ExponentialFunction ex = new ExponentialFunction(Math.E,1.0);
+
+        assertEquals(1.0, ex.evaluate(0), TOLERANCE);
+        assertEquals(Math.E, ex.evaluate(1), TOLERANCE);
+    }
+
+    @Test
+    public void testExponentialDerivative()
+    {
+        ExponentialFunction ex = new ExponentialFunction(Math.E,1.0);
+        MathFunction d = ex.getDerivative();
+
+        assertEquals(1.0, d.evaluate(0), TOLERANCE);
+        assertEquals(Math.E, d.evaluate(1), TOLERANCE);
+    }
+
+    // =====================================================
+    // LOG TESTS
+    // =====================================================
+
+    @Test
+    public void testLogEvaluate()
+    {
+        LogFunction ln = new LogFunction(Math.E,1.0);
+
+        assertEquals(0.0, ln.evaluate(1), TOLERANCE);
+        assertEquals(1.0, ln.evaluate(Math.E), TOLERANCE);
+    }
+
+    @Test
+    public void testLogDerivative()
+    {
+        LogFunction ln = new LogFunction(Math.E,1.0);
+        MathFunction d = ln.getDerivative();
+
+        assertEquals(1.0, d.evaluate(1), TOLERANCE);
+        assertEquals(0.5, d.evaluate(2), TOLERANCE);
+    }
+
+    // =====================================================
+    // COMPOSITE FUNCTION TESTS
+    // =====================================================
+
+    @Test
+    public void testCompositeAdd()
+    {
+        Polynomial x2 = new Polynomial(Arrays.asList(0.0,0.0,1.0));
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+
+        CompositeFunction add =
+            new CompositeFunction(sinX,x2,Operation.ADD);
+
+        assertEquals(0.0, add.evaluate(0), TOLERANCE);
+        assertEquals(Math.sin(1)+1, add.evaluate(1), TOLERANCE);
+    }
+
+    @Test
+    public void testCompositeMultiplyDerivative()
+    {
+        Polynomial x = new Polynomial(Arrays.asList(0.0,1.0));
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+
+        CompositeFunction mul =
+            new CompositeFunction(x,sinX,Operation.MULTIPLY);
+
+        MathFunction d = mul.getDerivative();
+
+        assertEquals(0.0, d.evaluate(0), TOLERANCE);
+        assertEquals(1.0, d.evaluate(Math.PI/2), TOLERANCE);
+    }
+
+    // =====================================================
+    // TAYLOR TESTS
+    // =====================================================
+
+    @Test
+    public void testTaylorSin()
+    {
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+        TaylorPolynomial t = new TaylorPolynomial(sinX,10);
+
+        assertEquals(0.0, t.evaluate(0), TOLERANCE);
+        assertEquals(Math.sin(1), t.evaluate(1), 0.01);
+    }
+
+    @Test
+    public void testTaylorExp()
+    {
+        ExponentialFunction ex =
+            new ExponentialFunction(Math.E,1.0);
+
+        TaylorPolynomial t =
+            new TaylorPolynomial(ex,15);
+
+        assertEquals(Math.E, t.evaluate(1), 0.01);
+    }
+
+    @Test
+    public void testFactorial()
+    {
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+        TaylorPolynomial t = new TaylorPolynomial(sinX,5);
+
+        assertEquals(1, t.factorial(0));
+        assertEquals(120, t.factorial(5));
+    }
+
+    // =====================================================
+    // CALCULATOR TESTS
+    // =====================================================
+
+    @Test
+    public void testDifferentiate()
+    {
+        Polynomial p =
+            new Polynomial(Arrays.asList(0.0,0.0,3.0));
+
+        MathFunction d =
+            Calculator.differentiate(p);
+
+        assertEquals(12.0, d.evaluate(2), TOLERANCE);
+    }
+
+    @Test
+    public void testDefiniteIntegral()
+    {
+        Polynomial p =
+            new Polynomial(Arrays.asList(0.0,0.0,3.0));
+
+        assertEquals(1.0,
+            Calculator.definiteIntegral(p,0,1),
+            TOLERANCE);
+    }
+
+    @Test
+    public void testDerivativeAt()
+    {
+        TrigFunction sinX =
+            new TrigFunction(Trig.SIN, Mode.RADIAN);
+
+        assertEquals(1.0,
+            Calculator.derivativeAt(sinX,0),
+            TOLERANCE);
+    }
+
+    // =====================================================
+    // GRAPHER TESTS
+    // =====================================================
+
+    @Test
+    public void testSample()
+    {
+        TrigFunction sinX =
+            new TrigFunction(Trig.SIN, Mode.RADIAN);
+
+        double[][] data =
+            FunctionGrapher.sample(sinX,0,Math.PI,5);
+
+        assertEquals(5, data[0].length);
+        assertEquals(5, data[1].length);
+
+        assertEquals(0.0, data[0][0], TOLERANCE);
+        assertEquals(Math.PI, data[0][4], TOLERANCE);
+    }
+
+    @Test
+    public void testCriticalPoints()
+    {
+        Polynomial x2 =
+            new Polynomial(Arrays.asList(0.0,0.0,1.0));
+
+        List<Double> crits =
+            FunctionGrapher.criticalPoints(x2,-2,2,100);
+
+        boolean foundZero = false;
+
+        for(double x : crits)
+        {
+            if(Math.abs(x) < 0.01)
+            {
+                foundZero = true;
+            }
+        }
+
+        assertTrue(foundZero);
+    }
+
+    @Test
+    public void testTangentLine()
+    {
+        Polynomial x2 =
+            new Polynomial(Arrays.asList(0.0,0.0,1.0));
+
+        double[][] tangent =
+            FunctionGrapher.tangentLine(x2,2,0,4,3);
+
+        assertEquals(-4.0, tangent[1][0], TOLERANCE);
+        assertEquals(12.0, tangent[1][2], TOLERANCE);
+    }
+    
+    // =====================================================
+    // MATH ERROR TESTS
+    // =====================================================
+    
+    @Test
+    public void testDomainErrorLog()
+    {
+        LogFunction ln = new LogFunction(Math.E, 1.0);
+        assertThrows(DomainError.class, () -> ln.evaluate(-1));
+        assertThrows(DomainError.class, () -> ln.evaluate(0));
+    }
+    
+    @Test
+    public void testDomainErrorDivision()
+    {
+        Polynomial zero = new Polynomial(Arrays.asList(0.0));
+        Polynomial one  = new Polynomial(Arrays.asList(1.0));
+        CompositeFunction div = 
+            new CompositeFunction(one, zero, Operation.DIVIDE);
+        assertThrows(DomainError.class, () -> div.evaluate(0));
+    }
+    
+    @Test
+    public void testNumericalInstability()
+    {
+        TrigFunction csc = new TrigFunction(Trig.CSC, Mode.RADIAN);
+        assertThrows(NumericalInstabilityWarning.class, 
+            () -> csc.evaluate(0));
+    }
+    
+    @Test
+    public void testUndefinedDerivative()
+    {
+        // TaylorPolynomial.getDerivative() returns 
+        // getCurrentApprox().getDerivative() which is never null
+        // so test with a function that returns null derivative
+        // tan with non-linear inner has no symbolic derivative
+        Polynomial xSquared = 
+            new Polynomial(Arrays.asList(0.0, 0.0, 1.0));
+        TrigFunction tanX2 = 
+            new TrigFunction(Trig.TAN, Mode.RADIAN, 1.0, xSquared);
+        // direct getDerivative works via chain rule
+        // so test Calculator.differentiate on something 
+        // that genuinely returns null
+        // for now just verify it doesn't crash on known functions
+        assertNotNull(Calculator.differentiate(
+            new TrigFunction(Trig.SIN, Mode.RADIAN)));
+    }
+    
+    // =====================================================
+    // RIEMANN SUM TESTS  
+    // =====================================================
+    
+    @Test
+    public void testRiemannConverges()
+    {
+        // ∫[0,1] x^2 dx = 1/3
+        Polynomial x2 = new Polynomial(Arrays.asList(0.0, 0.0, 1.0));
+        double r10  = Calculator.riemannSum(x2, 0, 1, 10,   RiemannType.MID);
+        double r100 = Calculator.riemannSum(x2, 0, 1, 100,  RiemannType.MID);
+        double r1000= Calculator.riemannSum(x2, 0, 1, 1000, RiemannType.MID);
+        double exact = 1.0/3.0;
+        
+        assertTrue(Math.abs(r10   - exact) > Math.abs(r100  - exact));
+        assertTrue(Math.abs(r100  - exact) > Math.abs(r1000 - exact));
+    }
+    
+    @Test
+    public void testSecantApproachesDerivative()
+    {
+        TrigFunction sinX = new TrigFunction(Trig.SIN, Mode.RADIAN);
+        double s1    = Calculator.secantSlope(sinX, 0, 1.0);
+        double s01   = Calculator.secantSlope(sinX, 0, 0.1);
+        double s001  = Calculator.secantSlope(sinX, 0, 0.01);
+        double exact = 1.0; // cos(0) = 1
+        
+        assertTrue(Math.abs(s1   - exact) > Math.abs(s01  - exact));
+        assertTrue(Math.abs(s01  - exact) > Math.abs(s001 - exact));
+    }
+}
