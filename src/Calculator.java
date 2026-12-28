@@ -29,7 +29,12 @@ public class Calculator {
         return result;
     }
     
-    // Symbolic integral — falls back to TaylorPolynomial if null
+    /**
+     * Returns the integral of f. Uses the symbolic answer when there is one.
+     * Otherwise builds the Taylor series of f at 0 and integrates that term by term,
+     * so the result is an approximation that is best near x = 0.
+     * Throws a MathError if f has no usable series at 0 (like x*ln(x)).
+     */
     
     public static MathFunction integrate(MathFunction f) {
         return integrate(f, 10);
@@ -37,7 +42,23 @@ public class Calculator {
     public static MathFunction integrate(MathFunction f, int taylorTerms) {
         MathFunction result = f.getIntegral();
         if(result != null) return result;
-        return new TaylorPolynomial(f, taylorTerms, 0); 
+
+        // derivatives of a product or quotient grow very fast, so stop adding
+        // terms once they get too slow instead of running out of memory
+        TaylorPolynomial t = new TaylorPolynomial(f, 0, 0);
+        long start = System.nanoTime();
+        try {
+            while(t.getCurrentTerms() < taylorTerms) {
+                t.addTerm();
+                if(System.nanoTime() - start > 50_000_000L) break;
+            }
+            for(double c : t.getCurrentApprox().getCoefficients())
+                if(Double.isNaN(c) || Double.isInfinite(c))
+                    throw new ConvergenceError("No Taylor series at 0 for " + f);
+        } catch(NullPointerException e) {
+            throw new ConvergenceError("No Taylor series at 0 for " + f);
+        }
+        return t.getIntegral();
     }
     
     // Numeric derivative at a point
@@ -59,12 +80,11 @@ public class Calculator {
             try {
                 return antideriv.evaluate(b) - antideriv.evaluate(a);
             } catch(MathError e) {
-                return Double.NaN;
+                // like ln(x) for negative x: f is fine here, so add it up numerically below
             }
         }
-        double center = (a + b) / 2.0;
-        TaylorPolynomial t = TaylorPolynomial.buildUntilAccurate(f, center, center, 1e-10);
-        return t.definiteIntegral(a, b, t.getCurrentTerms());
+        // no symbolic antiderivative: use a very fine midpoint Riemann sum
+        return riemannSum(f, a, b, 10000, RiemannType.MID);
     }
 
     // helper

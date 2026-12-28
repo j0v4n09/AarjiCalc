@@ -172,7 +172,17 @@ public class TrigFunction extends MathFunction
             return outerDeriv;  
         }
 
-        // sec derivative handled elsewhere, returns null for now
+        // d/dx[sec(x)] = sec(x)tan(x)
+        else if(t == Trig.SEC) {
+            MathFunction sec = new TrigFunction(Trig.SEC, m, coefficient, inner);
+            MathFunction tan = new TrigFunction(Trig.TAN, m, 1.0, inner);
+            MathFunction outerDeriv = new CompositeFunction(sec, tan, Operation.MULTIPLY);
+            if(inner != null) {
+                return new CompositeFunction(outerDeriv, inner.getDerivative(), Operation.MULTIPLY);
+            }
+            return outerDeriv;
+        }
+
         // Taylor series picks up anything that returns null
         return null;
     }

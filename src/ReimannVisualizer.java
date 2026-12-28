@@ -214,8 +214,16 @@ public class ReimannVisualizer extends JFrame {
         });
         
         integralBtn.addActionListener(e -> {
-            MathFunction integral = Calculator.integrate(currentFunction);
-            integralLabel.setText("∫f(x)dx = " + integral.toString());
+            MathFunction integral;
+            try {
+                integral = Calculator.integrate(currentFunction);
+            } catch(MathError ex) {
+                integralLabel.setText("∫f(x)dx = no formula found");
+                return;
+            }
+            // no symbolic answer means this one came from a Taylor series
+            String sign = (currentFunction.getIntegral() == null) ? " ≈ " : " = ";
+            integralLabel.setText("∫f(x)dx" + sign + integral.toString());
             
             // graph the integral
             currentFunction = integral;

@@ -111,7 +111,19 @@ public class LogFunction extends MathFunction {
             );
         }
         
-        // composition integrals are too complex for symbolic approach — Taylor handles it
+        // linear inner function u = ax+b: integral is (u*log(u) - u/ln(b)) / a
+        if(CompositeFunction.isLinear(inner) && inner.evaluate(1) != inner.evaluate(0))
+        {
+            double a = inner.evaluate(1) - inner.evaluate(0); // slope
+            double k = (b == Math.E) ? coefficient : coefficient / Math.log(b);
+            return new CompositeFunction(
+                new CompositeFunction(inner, new LogFunction(b, coefficient / a, inner), Operation.MULTIPLY),
+                new CompositeFunction(new Polynomial(Arrays.asList(k / a)), inner, Operation.MULTIPLY),
+                Operation.SUBTRACT
+            );
+        }
+
+        // other composition integrals are too complex for symbolic approach — Taylor handles it
         return null;
     }
 

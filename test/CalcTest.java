@@ -479,4 +479,72 @@ public class CalcTest
         PracticeProblem p = new DerivativeProblem(parse("e^x"), 5);
         assertFalse(p.checkAnswer(parse("x")));
     }
+
+    // =====================================================
+    // INTEGRAL TESTS
+    // =====================================================
+
+    // the derivative of the integral should be the function we started with
+    private void checkIntegral(String text)
+    {
+        MathFunction f = parse(text);
+        MathFunction integral = Calculator.integrate(f);
+        double h = 1e-4;
+        for(double x : new double[]{0.3, 0.55, 0.8}) {
+            double slope = (integral.evaluate(x + h) - integral.evaluate(x - h)) / (2 * h);
+            assertEquals(f.evaluate(x), slope, 0.001, text + " at x=" + x);
+        }
+    }
+
+    @Test
+    public void testIntegralWithConstantMultiple()
+    {
+        checkIntegral("x^2 + 3*sin(x)");
+        checkIntegral("sin(x)*3");
+        checkIntegral("sin(x)/4");
+        checkIntegral("4e^x + 2x");
+        checkIntegral("2*(x^2 + sin(x))");
+    }
+
+    @Test
+    public void testIntegralGivingLog()
+    {
+        checkIntegral("5/x");
+        checkIntegral("1/(x+1)");
+        checkIntegral("ln(x)");
+        checkIntegral("3*ln(2x+1)");
+    }
+
+    @Test
+    public void testTaylorFallbackIntegrates()
+    {
+        checkIntegral("x*sin(x)");
+        checkIntegral("x^2 + x*cos(x)");
+        checkIntegral("(x+1)^2");
+        checkIntegral("x/(x+2)");
+    }
+
+    @Test
+    public void testIntegralWithNoSeriesThrows()
+    {
+        assertThrows(MathError.class, () -> Calculator.integrate(parse("x*ln(x)")));
+    }
+
+    @Test
+    public void testDefiniteIntegralWithoutFormula()
+    {
+        // integral of x*sin(x) from 0 to 2 = sin(2) - 2cos(2)
+        assertEquals(Math.sin(2) - 2 * Math.cos(2),
+            Calculator.definiteIntegral(parse("x*sin(x)"), 0, 2), TOLERANCE);
+
+        // integral of 1/x from -2 to -1 = -ln(2)
+        assertEquals(-Math.log(2), Calculator.definiteIntegral(parse("1/x"), -2, -1), TOLERANCE);
+    }
+
+    @Test
+    public void testSecDerivative()
+    {
+        MathFunction f = parse("sec(2x)");
+        assertEquals(2 / Math.cos(1) * Math.tan(1), f.getDerivative().evaluate(0.5), TOLERANCE);
+    }
 }

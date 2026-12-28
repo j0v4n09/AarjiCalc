@@ -12,6 +12,8 @@
  * @author Jovan Nadar
  * @version 1.0
  */
+import java.util.*;
+
 public class CompositeFunction extends MathFunction {
 
     private MathFunction left;   // left side of the expression
@@ -87,14 +89,68 @@ public class CompositeFunction extends MathFunction {
     /**
      * Returns the symbolic integral where possible.
      * ADD and SUBTRACT are easy, just integrate each side.
-     * MULTIPLY and DIVIDE don't have general algebraic solutions,
+     * A constant times (or dividing) a function pulls out front.
+     * Other products and quotients don't have general algebraic solutions,
      * so those return null and let the Taylor series handle it.
      */
     public MathFunction getIntegral() {
-        if(op == Operation.ADD || op == Operation.SUBTRACT)
-            return new CompositeFunction(left.getIntegral(), right.getIntegral(), op);
-        else
-            return null; // product/quotient integrals need Taylor or integration by parts
+        if(op == Operation.ADD || op == Operation.SUBTRACT) {
+            MathFunction l = left.getIntegral();
+            MathFunction r = right.getIntegral();
+            if(l == null || r == null) return null; // one side needs Taylor, so the whole sum does
+            return new CompositeFunction(l, r, op);
+        }
+
+        // integral of k*f(x)dx = k * F(x)
+        if(op == Operation.MULTIPLY) {
+            if(isConstant(left))  return scaled(left.evaluate(0), right.getIntegral());
+            if(isConstant(right)) return scaled(right.evaluate(0), left.getIntegral());
+        }
+
+        if(op == Operation.DIVIDE) {
+            // integral of f(x)/k dx = F(x) / k
+            if(isConstant(right) && right.evaluate(0) != 0)
+                return scaled(1.0 / right.evaluate(0), left.getIntegral());
+
+            // integral of k/(ax+b)dx = (k/a) * ln(ax+b)
+            if(isConstant(left) && isLinear(right)) {
+                double slope = right.evaluate(1) - right.evaluate(0);
+                if(slope != 0)
+                    return new LogFunction(Math.E, left.evaluate(0) / slope, right);
+            }
+        }
+
+        return null; // other products/quotients need Taylor or integration by parts
+    }
+
+    // k * f, or null if f is null
+    private static MathFunction scaled(double k, MathFunction f) {
+        if(f == null) return null;
+        return new CompositeFunction(new Polynomial(Arrays.asList(k)), f, Operation.MULTIPLY);
+    }
+
+    // true for plain numbers, and for sums/products of plain numbers like 2*3
+    private static boolean isConstant(MathFunction f) {
+        if(f instanceof Polynomial) return ((Polynomial) f).degree() <= 0;
+        if(f instanceof CompositeFunction) {
+            CompositeFunction c = (CompositeFunction) f;
+            return isConstant(c.left) && isConstant(c.right);
+        }
+        return false;
+    }
+
+    // true for ax + b, whether it is one Polynomial or a sum like (x + 1)
+    static boolean isLinear(MathFunction f) {
+        if(f instanceof Polynomial) return ((Polynomial) f).degree() <= 1;
+        if(f instanceof CompositeFunction) {
+            CompositeFunction c = (CompositeFunction) f;
+            if(c.op == Operation.ADD || c.op == Operation.SUBTRACT)
+                return isLinear(c.left) && isLinear(c.right);
+            if(c.op == Operation.MULTIPLY)
+                return (isConstant(c.left) && isLinear(c.right))
+                    || (isLinear(c.left) && isConstant(c.right));
+        }
+        return false;
     }
 
     /**
