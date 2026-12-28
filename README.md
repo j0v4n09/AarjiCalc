@@ -29,4 +29,4 @@ java -cp out CalcRunner
 
 ## Credits
 
-Built by Jovan Nadar, with help from Madhav Anoop and Namish Joshi. The December 2026 fixes to practice mode, the parser and logarithms were made with Claude.
+Built by Jovan Nadar, with help from Madhav Anoop and Namish Joshi. Jovan wrote the parser and the calculus engine. In December 2026, Claude helped with bug fixes to practice mode, the parser's exponent handling and logarithms.
