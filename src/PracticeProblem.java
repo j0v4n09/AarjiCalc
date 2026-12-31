@@ -3,7 +3,6 @@
  * Write a description of class PracticeProblem here.
  *
  * @author Jovan Nadar
- * @version 1.0
  */
 public abstract class PracticeProblem implements Comparable<PracticeProblem> {
     protected MathFunction function;
@@ -13,18 +12,18 @@ public abstract class PracticeProblem implements Comparable<PracticeProblem> {
 
     public PracticeProblem(MathFunction function, double difficulty, ProblemType type) {
         // assign fields
-        
+
         this.function = function;
         this.difficulty = difficulty;
         this.type = type;
-        
+
     }
 
     public abstract String getPrompt();
     public abstract MathFunction getCorrectAnswer();
     public abstract String getExplanation();
 
-    // numeric answer checking — evaluate at 3 test points
+    // numeric answer checking, evaluate at 3 test points
     public boolean checkAnswer(MathFunction userAnswer) {
         double[] testPoints = {-1.0, 0.5, 2.0};
         MathFunction correct = getCorrectAnswer();

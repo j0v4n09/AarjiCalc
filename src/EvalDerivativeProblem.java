@@ -3,7 +3,6 @@
  * Write a description of class EvalDerivativeProblem here.
  *
  * @author Jovan Nadar
- * @version (a version number or a date)
  */
 
 import java.util.*;

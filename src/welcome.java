@@ -2,15 +2,13 @@ import javax.swing.*;
 import java.awt.*;
 import java.net.URL;
 
-/**
- * Splash/welcome screen shown before the main question panel.
- */
+/** Splash/welcome screen shown before the main question panel. */
 public class welcome extends JPanel {
 
     public welcome(home owner) {
         setLayout(new GridBagLayout());
         setBackground(new Color(255, 200, 200));
-        
+
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.insets = new Insets(12, 20, 12, 20);
@@ -24,14 +22,14 @@ public class welcome extends JPanel {
         gbc.gridy = 0;
         add(logoLabel, gbc);
 
-        // ── Main title ────────────────────────────────────────────────────────
+        // Main title
         JLabel title = new JLabel("Welcome to AarjiCalc!");
         title.setFont(new Font("Apple Chancery", Font.BOLD, 42));
         title.setForeground(new Color(40, 80, 40));
         gbc.gridy = 1;
         add(title, gbc);
-        
-                // ── Start button ──────────────────────────────────────────────────────
+
+                // Start button
         JButton startButton = new JButton("Let's get started!");
         startButton.setFont(new Font("Apple Chancery", Font.BOLD, 18));
         startButton.setBackground(new Color(245, 185, 185));
@@ -48,13 +46,10 @@ public class welcome extends JPanel {
         add(startButton, gbc);
     }
 
-    /**
-     * Loads logo.png from the project folder and scales it to the given size.
-     * Returns null (silently) if the file isn't found yet, so the rest of
-     * the welcome screen still displays normally.
-     */
+    /** Loads logo.png from the project folder and scales it to the given size. */
     private ImageIcon loadLogo(int width, int height) {
-        // Try loading from the classpath (works in BlueJ when logo.png is in the project folder)
+        // Try loading from the classpath (works in BlueJ when logo.png is in the project
+        // folder)
         URL resource = getClass().getResource("logo.png");
         if (resource == null) return null;
         Image scaled = new ImageIcon(resource).getImage()

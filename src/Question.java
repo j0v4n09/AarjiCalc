@@ -23,13 +23,13 @@ public class Question {
         this.difficulty = difficultyFromScore(backend.getDifficulty());
         this.topic = topicFromType(backend.getType());
     }
-    
+
     private String difficultyFromScore(double d) {
         if(d <= 3) return "Easy";
         else if(d <= 6) return "Medium";
         else return "Hard";
     }
-    
+
     private String topicFromType(ProblemType type) {
         switch(type) {
             case DERIVATIVE:        return "Derivatives";

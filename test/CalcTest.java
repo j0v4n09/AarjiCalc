@@ -4,10 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import java.util.*;
 
-/**
- * Comprehensive JUnit tester for Calculus Calculator
- * BlueJ compatible version
- */
+/** Comprehensive JUnit tester for Calculus Calculator BlueJ compatible version */
 public class CalcTest
 {
     private final double TOLERANCE = 0.0001;
@@ -26,9 +23,7 @@ public class CalcTest
     {
     }
 
-    // =====================================================
     // POLYNOMIAL TESTS
-    // =====================================================
 
     @Test
     public void testPolynomialEvaluate()
@@ -83,9 +78,7 @@ public class CalcTest
         assertEquals(12.0, sum.evaluate(2), TOLERANCE);
     }
 
-    // =====================================================
     // TRIG TESTS
-    // =====================================================
 
     @Test
     public void testTrigEvaluate()
@@ -126,9 +119,7 @@ public class CalcTest
         assertEquals(1.0, sinDeg.evaluate(90), TOLERANCE);
     }
 
-    // =====================================================
     // EXPONENTIAL TESTS
-    // =====================================================
 
     @Test
     public void testExponentialEvaluate()
@@ -149,9 +140,7 @@ public class CalcTest
         assertEquals(Math.E, d.evaluate(1), TOLERANCE);
     }
 
-    // =====================================================
     // LOG TESTS
-    // =====================================================
 
     @Test
     public void testLogEvaluate()
@@ -172,9 +161,7 @@ public class CalcTest
         assertEquals(0.5, d.evaluate(2), TOLERANCE);
     }
 
-    // =====================================================
     // COMPOSITE FUNCTION TESTS
-    // =====================================================
 
     @Test
     public void testCompositeAdd()
@@ -204,9 +191,7 @@ public class CalcTest
         assertEquals(1.0, d.evaluate(Math.PI/2), TOLERANCE);
     }
 
-    // =====================================================
     // TAYLOR TESTS
-    // =====================================================
 
     @Test
     public void testTaylorSin()
@@ -240,9 +225,7 @@ public class CalcTest
         assertEquals(120, t.factorial(5));
     }
 
-    // =====================================================
     // CALCULATOR TESTS
-    // =====================================================
 
     @Test
     public void testDifferentiate()
@@ -278,9 +261,7 @@ public class CalcTest
             TOLERANCE);
     }
 
-    // =====================================================
     // GRAPHER TESTS
-    // =====================================================
 
     @Test
     public void testSample()
@@ -332,11 +313,9 @@ public class CalcTest
         assertEquals(-4.0, tangent[1][0], TOLERANCE);
         assertEquals(12.0, tangent[1][2], TOLERANCE);
     }
-    
-    // =====================================================
+
     // MATH ERROR TESTS
-    // =====================================================
-    
+
     @Test
     public void testDomainErrorLog()
     {
@@ -344,48 +323,39 @@ public class CalcTest
         assertThrows(DomainError.class, () -> ln.evaluate(-1));
         assertThrows(DomainError.class, () -> ln.evaluate(0));
     }
-    
+
     @Test
     public void testDomainErrorDivision()
     {
         Polynomial zero = new Polynomial(Arrays.asList(0.0));
         Polynomial one  = new Polynomial(Arrays.asList(1.0));
-        CompositeFunction div = 
+        CompositeFunction div =
             new CompositeFunction(one, zero, Operation.DIVIDE);
         assertThrows(DomainError.class, () -> div.evaluate(0));
     }
-    
+
     @Test
     public void testNumericalInstability()
     {
         TrigFunction csc = new TrigFunction(Trig.CSC, Mode.RADIAN);
-        assertThrows(NumericalInstabilityWarning.class, 
+        assertThrows(NumericalInstabilityWarning.class,
             () -> csc.evaluate(0));
     }
-    
+
     @Test
     public void testUndefinedDerivative()
     {
-        // TaylorPolynomial.getDerivative() returns 
-        // getCurrentApprox().getDerivative() which is never null
-        // so test with a function that returns null derivative
-        // tan with non-linear inner has no symbolic derivative
-        Polynomial xSquared = 
+        Polynomial xSquared =
             new Polynomial(Arrays.asList(0.0, 0.0, 1.0));
-        TrigFunction tanX2 = 
+        TrigFunction tanX2 =
             new TrigFunction(Trig.TAN, Mode.RADIAN, 1.0, xSquared);
         // direct getDerivative works via chain rule
-        // so test Calculator.differentiate on something 
-        // that genuinely returns null
-        // for now just verify it doesn't crash on known functions
         assertNotNull(Calculator.differentiate(
             new TrigFunction(Trig.SIN, Mode.RADIAN)));
     }
-    
-    // =====================================================
-    // RIEMANN SUM TESTS  
-    // =====================================================
-    
+
+    // RIEMANN SUM TESTS
+
     @Test
     public void testRiemannConverges()
     {
@@ -395,11 +365,11 @@ public class CalcTest
         double r100 = Calculator.riemannSum(x2, 0, 1, 100,  RiemannType.MID);
         double r1000= Calculator.riemannSum(x2, 0, 1, 1000, RiemannType.MID);
         double exact = 1.0/3.0;
-        
+
         assertTrue(Math.abs(r10   - exact) > Math.abs(r100  - exact));
         assertTrue(Math.abs(r100  - exact) > Math.abs(r1000 - exact));
     }
-    
+
     @Test
     public void testSecantApproachesDerivative()
     {
@@ -408,7 +378,7 @@ public class CalcTest
         double s01   = Calculator.secantSlope(sinX, 0, 0.1);
         double s001  = Calculator.secantSlope(sinX, 0, 0.01);
         double exact = 1.0; // cos(0) = 1
-        
+
         assertTrue(Math.abs(s1   - exact) > Math.abs(s01  - exact));
         assertTrue(Math.abs(s01  - exact) > Math.abs(s001 - exact));
     }
@@ -480,9 +450,7 @@ public class CalcTest
         assertFalse(p.checkAnswer(parse("x")));
     }
 
-    // =====================================================
     // INTEGRAL TESTS
-    // =====================================================
 
     // the derivative of the integral should be the function we started with
     private void checkIntegral(String text)

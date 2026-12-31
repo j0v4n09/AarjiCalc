@@ -3,9 +3,7 @@ import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.*;
 
-/**
- * Centre panel that renders the current question and collects the student's answer.
- */
+/** Centre panel that renders the current question and collects the student's answer. */
 public class QuestionPanel extends JPanel {
 
     private final JLabel   questionNumberLabel;
@@ -15,9 +13,9 @@ public class QuestionPanel extends JPanel {
     private final JButton  checkButton;
     private final JLabel   resultLabel;
     JFrame home;
-    
+
     private final JButton explainButton = new JButton("Show Explanation");
-    
+
     public interface AnswerListener {
         void onAnswer(Question q, boolean correct);
     }
@@ -25,21 +23,23 @@ public class QuestionPanel extends JPanel {
     public void setAnswerListener(AnswerListener l) { this.answerListener = l; }
 
     public QuestionPanel() {
-        
-        //this creates the 5 regions but adds a 10 pixel gap between the vertical and horizontal components
+
+        // this creates the 5 regions but adds a 10 pixel gap between the vertical and
+        // horizontal components
         setLayout(new BorderLayout(10, 10));
-        //this improves readability by create an invisible border and providing consistent margins
+        // this improves readability by create an invisible border and providing consistent
+        // margins
         setBorder(BorderFactory.createEmptyBorder(18, 24, 12, 24));
         setBackground(new Color(200, 255, 200));
 
         // This creates a header
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
-        //creates the label for which question  you are on
+        // creates the label for which question you are on
         questionNumberLabel = new JLabel("Question 1 of 1");
         questionNumberLabel.setFont(new Font("Apple Chancery", Font.BOLD, 14));
-        //this creates a label to tell the user what their difficulty is
-        //btw i didn't know this at first but when you create a JLabel you have to put a placeholder like "Easy" that can be changed later
+        // this creates a label to tell the user what their difficulty is
+        // btw i didn't know this at first but when you create a JLabel you have to put a placeholder like "Easy" that can be changed later
         difficultyType = new JLabel("Easy");
         difficultyType.setFont(new Font("Apple Chancery", Font.BOLD, 12));
         difficultyType.setOpaque(true);
@@ -50,9 +50,9 @@ public class QuestionPanel extends JPanel {
 
         // This creates a textArea to actually display the question!
         questionText = new JTextArea();
-        //this makes sure that the user can't edit the question
+        // this makes sure that the user can't edit the question
         questionText.setEditable(false);
-        //it makes line wrapping automatic for better readability
+        // it makes line wrapping automatic for better readability
         questionText.setLineWrap(true);
         questionText.setWrapStyleWord(true);
         questionText.setFont(new Font("Apple Chancery", Font.PLAIN, 17));
@@ -71,8 +71,8 @@ public class QuestionPanel extends JPanel {
         answerField.setLineWrap(true);
         answerField.setWrapStyleWord(true);
         answerField.setBorder(BorderFactory.createCompoundBorder( BorderFactory.createLineBorder(new Color(180, 180, 180)), BorderFactory.createEmptyBorder(6, 6, 6, 6)));
-        
-        //this creates the buttons ofr the user to check their answers
+
+        // this creates the buttons ofr the user to check their answers
         checkButton = new JButton("Check");
         checkButton.setFont(new Font("Apple Chancery", Font.BOLD, 13));
         checkButton.setFocusPainted(false);
@@ -85,10 +85,8 @@ public class QuestionPanel extends JPanel {
         checkRow.setOpaque(false);
         checkRow.add(checkButton);
         checkRow.add(resultLabel);
-  
-        checkRow.add(explainButton);
 
-        
+        checkRow.add(explainButton);
 
         answerSection.add(answerLabel,                  BorderLayout.NORTH);
         answerSection.add(new JScrollPane(answerField), BorderLayout.CENTER);
@@ -99,12 +97,10 @@ public class QuestionPanel extends JPanel {
         add(answerSection, BorderLayout.SOUTH);
     }
 
-
-
     public void displayQuestion(Question q, int num, int total, AnswerListener listener) {
         this.answerListener = listener;
         questionNumberLabel.setText("Question " + num + " of " + total);
-        //sets the difficulty type to the questions difficulty.
+        // sets the difficulty type to the questions difficulty.
         difficultyType.setText(q.getDifficulty());
         difficultyType.setBackground(badgeColor(q.getDifficulty()));
         difficultyType.setForeground(Color.WHITE);
@@ -113,10 +109,10 @@ public class QuestionPanel extends JPanel {
         resultLabel.setText(" ");
 
         // Replace previous check-answer listener so old questions don't bleed through
-        
+
         for(ActionListener al : checkButton.getActionListeners())
         checkButton.removeActionListener(al);
-        
+
         for(ActionListener al : explainButton.getActionListeners())
             explainButton.removeActionListener(al);
         explainButton.setVisible(q != null && q.hasBackend());
@@ -150,7 +146,7 @@ public class QuestionPanel extends JPanel {
     }
 
     public void showNoQuestions() {
-        //this is only used if there are no questions left.
+        // this is only used if there are no questions left.
         questionNumberLabel.setText("No questions available");
         difficultyType.setText("");
         difficultyType.setBackground(Color.LIGHT_GRAY);
@@ -158,7 +154,7 @@ public class QuestionPanel extends JPanel {
         answerField.setText("");
         resultLabel.setText(" ");
     }
-    
+
     private String normalize(String s) {
         return s.toLowerCase()
                 .replace(" ", "")
@@ -170,23 +166,23 @@ public class QuestionPanel extends JPanel {
 
     private void checkAnswer(Question q) {
         String given = answerField.getText().trim();
-    
+
         if (given.isEmpty()) {
             resultLabel.setText("Enter an answer.");
             return;
         }
-    
+
         boolean correct;
-    
+
         if (q.hasBackend()) {
             try {
                 MathFunction userAnswer =
                     new InputParser(
                         new Tokenizer(given).tokenize()
                     ).parse();
-    
+
                 correct = q.getPracticeProblem().checkAnswer(userAnswer);
-    
+
             } catch (Exception e) {
                 System.out.println("checkAnswer failed: " + e.getMessage());
                 correct = false;
@@ -194,7 +190,7 @@ public class QuestionPanel extends JPanel {
         } else {
             correct = normalize(given).equals(normalize(q.getAnswer()));
         }
-    
+
         if (correct) {
             resultLabel.setText("Correct!");
         } else {
@@ -203,7 +199,7 @@ public class QuestionPanel extends JPanel {
                 : q.getAnswer();
             resultLabel.setText("Incorrect. Answer: " + answer);
         }
-    
+
         if(answerListener != null) {
             answerListener.onAnswer(q, correct);
         }

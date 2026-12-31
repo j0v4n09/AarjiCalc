@@ -1,13 +1,8 @@
 /**
- * Represents a polynomial function using a list of coefficients
- * where the index corresponds to the power of x.
- * For example, [5.0, 2.0, 3.0] represents 3x^2 + 2x + 5.
- *
- * Supports exact symbolic differentiation and integration via
- * the power rule and reverse power rule respectively.
+ * Represents a polynomial function using a list of coefficients where the index corresponds
+ * to the power of x.
  *
  * @author Jovan Nadar
- * @version 1.0
  */
 import java.util.*;
 import java.lang.*;
@@ -17,23 +12,13 @@ public class Polynomial extends MathFunction
     // e.g. [5.0, 2.0, 3.0] = 3x^2 + 2x + 5
     private List<Double> c;
 
-    /**
-     * Constructs a Polynomial from a list of coefficients.
-     * Index i in the list corresponds to the coefficient of x^i.
-     * Uses LinkedList internally for efficient front insertion (used in getIntegral).
-     * @param l list of coefficients, where index = power of x
-     */
+    /** Constructs a Polynomial from a list of coefficients. */
     public Polynomial(List<Double> l)
     {
         c = new LinkedList<>(l);
     }
-    
-    /**
-     * Evaluates the polynomial at x by summing c[i] * x^i for all i.
-     * Uses Math.pow() for exponentiation across all terms.
-     * @param x the input value
-     * @return the value of the polynomial at x
-     */
+
+    /** Evaluates the polynomial at x by summing c[i] * x^i for all i. */
     public double evaluate(double x)
     {
         double sum = 0;
@@ -45,13 +30,7 @@ public class Polynomial extends MathFunction
         return sum;
     }
 
-    /**
-     * Returns the symbolic derivative using the power rule: d/dx[x^n] = n*x^(n-1).
-     * Each coefficient c[i] becomes i*c[i] at index i-1.
-     * The constant term (index 0) is dropped since its derivative is 0.
-     * Example: 3x^2 + 2x + 5 → [5,2,3] → derivative [2,6] = 6x + 2
-     * @return a new Polynomial representing f'(x)
-     */
+    /** Returns the symbolic derivative using the power rule: d/dx[x^n] = n*x^(n-1). */
     public MathFunction getDerivative()
     {
         List<Double> deriv = new LinkedList<>();
@@ -67,10 +46,7 @@ public class Polynomial extends MathFunction
     }
 
     /**
-     * Returns the degree of this polynomial — the highest power with a non-zero coefficient.
-     * Loops from the end of the list backward to find the first non-zero coefficient.
-     * Example: [5.0, 0.0, 3.0] has degree 2 (the x^2 term is non-zero)
-     * @return the degree of the polynomial, or 0 for the zero polynomial
+     * Returns the degree of this polynomial, the highest power with a non-zero coefficient.
      */
     public int degree()
     {
@@ -83,11 +59,8 @@ public class Polynomial extends MathFunction
     }
 
     /**
-     * Returns the symbolic integral using the reverse power rule: integral of x^n dx = x^(n+1)/(n+1).
-     * Each coefficient c[i] becomes c[i]/(i+1) at index i+1.
-     * The constant of integration is set to 0.0 at index 0.
-     * Example: 6x + 2 → [2,6] → integral [0,2,3] = 3x^2 + 2x + C (C=0)
-     * @return a new Polynomial representing F(x) where F'(x) = this
+     * Returns the symbolic integral using the reverse power rule: integral of x^n dx =
+     * x^(n+1)/(n+1).
      */
     public MathFunction getIntegral()
     {
@@ -102,35 +75,23 @@ public class Polynomial extends MathFunction
             double d = c.get(i) / (i + 1);
             integral.add(d);
         }
-        
+
         return new Polynomial(integral);
     }
-    
-    /**
-     * Returns the internal coefficient list.
-     * Index i holds the coefficient for x^i.
-     * Used by TaylorPolynomial and the static add() method.
-     * @return the coefficient list (not a copy — handle with care)
-     */
+
+    /** Returns the internal coefficient list. */
     public List<Double> getCoefficients()
     {
         return c;
     }
 
-    /**
-     * Adds two polynomials together and returns the result as a new Polynomial.
-     * Handles polynomials of different degrees by treating missing coefficients as 0.
-     * Example: (2x+1) + (x^2+3) = x^2 + 2x + 4
-     * @param a the first polynomial
-     * @param b the second polynomial
-     * @return a new Polynomial representing a(x) + b(x)
-     */
-    public static Polynomial add(Polynomial a, Polynomial b) 
+    /** Adds two polynomials together and returns the result as a new Polynomial. */
+    public static Polynomial add(Polynomial a, Polynomial b)
     {
         // result length matches the longer polynomial
         int maxLen = Math.max(a.c.size(), b.c.size());
         List<Double> result = new LinkedList<>();
-        
+
         for(int i = 0; i < maxLen; i++) {
             // if one polynomial is shorter, treat missing coefficients as 0
             double valA = (i < a.getCoefficients().size()) ? a.getCoefficients().get(i) : 0.0;
@@ -139,31 +100,20 @@ public class Polynomial extends MathFunction
         }
         return new Polynomial(result);
     }
-   
-    /**
-     * Returns a human-readable string representation in descending power order.
-     * Formatting rules:
-     *   - Zero terms are skipped entirely
-     *   - Coefficient 1.0 is omitted unless it's the constant term ("x^2" not "1x^2")
-     *   - Negative coefficients use " - " separator instead of " + -"
-     *   - Whole number coefficients show as integers (e.g. "3" not "3.0")
-     *   - Non-integer coefficients show in scientific notation (e.g. "1.50e-01")
-     *   - Returns "0" for the zero polynomial
-     * Example: [5.0, 2.0, 3.0] → "3x^2 + 2x + 5"
-     * @return string representation of the polynomial
-     */
+
+    /** Returns a human-readable string representation in descending power order. */
     public String toString()
     {
         StringBuilder sb = new StringBuilder();
-        
+
         // iterate from highest power to lowest for standard math notation
         for(int i = c.size()-1; i >= 0; i--)
         {
             double coeff = c.get(i);
-            
+
             // skip zero terms, they contribute nothing to the polynomial
             if(coeff == 0.0) continue;
-            
+
             // handle sign separator between terms
             if(sb.length() > 0) {
                 // not the first term, choose + or - separator
@@ -176,7 +126,7 @@ public class Polynomial extends MathFunction
                     coeff = Math.abs(coeff);
                 }
             }
-            
+
             // only show coefficient if it's not 1 (unless constant term)
             // write "x^2" not "1x^2", but write "1" not "" for the constant
             if(coeff != 1.0 || i == 0) {
@@ -188,19 +138,20 @@ public class Polynomial extends MathFunction
                     sb.append(formatDecimal(Math.abs(coeff)));
                 }
             }
-            
+
             // append the variable part based on power
             if(i > 1)       sb.append("x^" + i); // e.g. x^3
             else if(i == 1) sb.append("x");       // just x, not x^1
-            // i == 0: constant term, no variable needed
         }
-        
+
         // if nothing was appended, the polynomial is zero
         if(sb.length() == 0) return "0";
         return sb.toString();
     }
 
-    /** Up to 6 decimals without trailing zeros; tiny values like 2.51e-08 stay scientific. */
+    /**
+     * Up to 6 decimals without trailing zeros; tiny values like 2.51e-08 stay scientific.
+     */
     private static String formatDecimal(double d) {
         if(d < 0.001) return String.format("%.2e", d);
         return new java.math.BigDecimal(d).setScale(6, java.math.RoundingMode.HALF_UP)

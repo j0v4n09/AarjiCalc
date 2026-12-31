@@ -6,7 +6,7 @@ import javax.sound.sampled.*;
 public class CalcRunner {
     public static Clip backgroundMusic;
 
-    /** Plays theme.wav if it is in the project folder. The app works without it. */
+    /** Plays theme.wav if it is in the project folder. */
     private static void startMusic() {
         try {
             URL url = CalcRunner.class.getResource("theme.wav");
@@ -33,7 +33,7 @@ public class CalcRunner {
     }
 
     public static void main(String[] args) {
-        
+
         startMusic();
 
         SwingUtilities.invokeLater(() -> {
@@ -69,7 +69,7 @@ public class CalcRunner {
             taylorBtn.setFont(btnFont);
             practiceBtn.setFont(btnFont);
             derivBtn.setFont(btnFont);
-            
+
 
             // actions
             riemannBtn.addActionListener(e -> {
@@ -90,13 +90,13 @@ public class CalcRunner {
                 home frame = new home(launcher);
                 frame.setVisible(true);
             });
-            
+
             derivBtn.addActionListener(e -> {
                 stopMusic();
                 launcher.setVisible(false);
                 new DerivativeVisualizer(launcher).setVisible(true);
             });
-            
+
             buttons.add(riemannBtn);
             buttons.add(taylorBtn);
             buttons.add(practiceBtn);

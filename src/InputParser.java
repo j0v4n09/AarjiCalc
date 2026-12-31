@@ -1,33 +1,11 @@
 import java.util.*;
 
 /**
- * Converts a flat list of tokens into a callable MathFunction tree.
- * This is the second phase of parsing, the Tokenizer already broke the
- * input string into pieces, and now this class figures out what those
- * pieces mean mathematically and how they relate to each other.
- *
- * The core technique is called recursive descent parsing. Instead of one
- * big loop, there are four methods that call each other, each responsible
- * for one level of mathematical priority:
- *
- *   parseExpr   handles addition and subtraction (lowest priority)
- *   parseTerm   handles multiplication and division
- *   parseFactor handles exponentiation
- *   parseBase   handles individual numbers, x, and function calls (highest priority)
- *
- * The reason this works is that each method calls the one below it to get
- * its operands. So when parseExpr wants the left side of "3 + 2*x", it
- * calls parseTerm, which consumes up "2*x" as a single unit before returning.
- * The result is that "3 + 2*x" correctly parses as "3 + (2*x)" without
- * needing any special priority rules, the call hierarchy handles it.
- *
- * The output is a tree of MathFunction objects. Something like "sin(x^2) + 3x"
- * becomes a CompositeFunction with a TrigFunction on the left and a Polynomial
- * on the right. That tree can then be evaluated, differentiated, or integrated
- * using all the existing backend classes.
+ * Turns the token list into a MathFunction tree with recursive descent.
+ * parseExpr (+ -) calls parseTerm (* /), which calls parseFactor (^),
+ * which calls parseBase (numbers, x, functions, parentheses).
  *
  * @author Jovan Nadar
- * @version 1.0
  */
 public class InputParser {
 
@@ -37,40 +15,26 @@ public class InputParser {
     // which token we are currently looking at
     private int pos;
 
-    /**
-     * Sets up the parser with the token list produced by Tokenizer.
-     * Parsing starts at position zero and works left to right.
-     */
+    /** Sets up the parser with the token list produced by Tokenizer. */
     public InputParser(List<Token> tokens) {
         this.tokens = tokens;
         this.pos = 0;
     }
 
-    /**
-     * Peeks at the current token without moving forward.
-     * Used constantly to decide which branch of logic to take
-     * before committing to consuming a token.
-     */
+    /** Peeks at the current token without moving forward. */
     private Token current() {
         return tokens.get(pos);
     }
 
-    /**
-     * Returns the current token and steps forward to the next one.
-     * Think of it like reading a word in a sentence and moving on.
-     */
+    /** Returns the current token and steps forward to the next one. */
     private Token consume() {
         return tokens.get(pos++);
     }
 
-    /**
-     * The entry point. Kicks off parsing and returns the root MathFunction
-     * that represents the entire expression. Everything else is called
-     * from here through the recursive chain.
-     */
+    /** Parses the whole input and checks that nothing is left over. */
     public MathFunction parse() {
         MathFunction result = parseExpr();
-        
+
         // after parsing, we should be at EOF
         // if not, something was leftover (e.g. "x)")
         if(current().type != TokenType.EOF) {
@@ -81,14 +45,8 @@ public class InputParser {
     }
 
     /**
-     * Handles addition and subtraction, which have the lowest priority
-     * in the precedence hierarchy. It first grabs a term, then checks
-     * if a plus or minus follows. If so, it grabs another term and wraps
-     * both in a CompositeFunction. This repeats until there are no more
-     * plus or minus signs at this level.
-     *
-     * Because we always grab the left side first, "a + b + c" naturally
-     * becomes "(a + b) + c", which is the correct left-to-right grouping.
+     * Handles addition and subtraction, which have the lowest priority in the precedence
+     * hierarchy.
      */
     private MathFunction parseExpr() {
         MathFunction left = parseTerm();
@@ -106,15 +64,7 @@ public class InputParser {
         return left;
     }
 
-    /**
-     * Handles multiplication and division. Works exactly like parseExpr
-     * but for the next level up in priority. Because parseExpr calls this
-     * method to get its operands, multiplication always binds tighter than
-     * addition without any extra logic needed.
-     *
-     * For example, "2 * x / sin(x)" becomes:
-     * CompositeFunction(CompositeFunction(2, x, MULTIPLY), sin(x), DIVIDE)
-     */
+    /** Handles multiplication and division. */
     private MathFunction parseTerm() {
         // get the left side
         MathFunction left = parseFactor();
@@ -135,15 +85,7 @@ public class InputParser {
         return left;
     }
 
-    /**
-     * Handles the caret (^) for exponentiation. Grabs the base first,
-     * then checks if a caret follows. If the base is a plain x, it builds
-     * a Polynomial with the right coefficient pattern. If the base is
-     * something more complex like sin(x), it wraps it in a PowerFunction.
-     *
-     * A constant base with x in the exponent, like e^(x^2), becomes an
-     * ExponentialFunction. x^x is not supported.
-     */
+    /** Handles the caret (^) for exponentiation. */
     private MathFunction parseFactor() {
         MathFunction base = parseBase();
         if(current().type != TokenType.CARET) return base;
@@ -208,23 +150,8 @@ public class InputParser {
     }
 
     /**
-     * Handles the actual atoms of the expression: numbers, the variable x,
-     * function calls, and parenthesized subexpressions. This is where the
-     * MathFunction objects actually get created.
-     *
-     * There are a few special cases worth noting:
-     *
-     * Unary minus: something like -sin(x) is treated as 0 - sin(x). We call
-     * parseFactor instead of parseBase so that -x^2 correctly becomes -(x^2)
-     * rather than (-x)^2. The exponent has to bind before the negation.
-     *
-     * Implicit multiplication: writing "3x" or "4sin(x)" without a star is
-     * standard math notation. The parser detects when a number is immediately
-     * followed by a variable or function name and inserts the multiplication.
-     *
-     * Function composition: when the parser sees sin(x^2), it parses the
-     * argument inside the parentheses and stores it as the inner function
-     * on the TrigFunction object. This is what makes chain rule work later.
+     * Handles the actual atoms of the expression: numbers, the variable x, function calls,
+     * and parenthesized subexpressions.
      */
     private MathFunction parseBase() {
         Token t = current();
@@ -250,7 +177,7 @@ public class InputParser {
             if(current().type == TokenType.VARIABLE) {
                 consume();
 
-                // "3x^2" — number, then x, then exponent
+                // "3x^2", number, then x, then exponent
                 if(current().type == TokenType.CARET) {
                     consume();
                     int n = (int) consume().value;
@@ -262,7 +189,7 @@ public class InputParser {
 
                 return new Polynomial(Arrays.asList(0.0, value));
             }
-            
+
             // "4sin(x)" style implicit multiplication with a function
             if(current().type == TokenType.SIN || current().type == TokenType.COS ||
                current().type == TokenType.TAN || current().type == TokenType.SEC ||
@@ -326,7 +253,6 @@ public class InputParser {
             return new LogFunction(10.0, 1.0, inner);
         }
 
-        // exp(expr) is shorthand for e raised to a function, same as e^(expr)
         if(t.type == TokenType.EXP) {
             consume();
             consume(); // open paren
@@ -338,11 +264,7 @@ public class InputParser {
         throw new DomainError("Unexpected token: " + t.type + " at position " + pos);
     }
 
-    /**
-     * Maps a trig token type to the Trig enum used by TrigFunction.
-     * Just a lookup table so the rest of the code does not have to
-     * repeat this conversion in multiple places.
-     */
+    /** Maps a trig token type to the Trig enum used by TrigFunction. */
     private Trig toTrig(TokenType type) {
         switch(type) {
             case SIN: return Trig.SIN;

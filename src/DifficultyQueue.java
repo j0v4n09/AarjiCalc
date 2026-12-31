@@ -3,7 +3,6 @@
  * Write a description of class DifficultyQueue here.
  *
  * @author (your name)
- * @version (a version number or a date)
  */
 import java.util.*;
 
@@ -45,10 +44,10 @@ public class DifficultyQueue {
             p.setDifficulty(p.getDifficulty() - 1.0);
             streak.put(t, 0); // reset streak on wrong
         }
-        
+
         // re-enqueue with updated difficulty
         heap.add(p);
-        
+
         // update average performance per type
         double current = userStats.get(t);
         userStats.put(t, correct ? current + 0.1 : current - 0.1);

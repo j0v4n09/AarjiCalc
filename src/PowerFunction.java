@@ -1,10 +1,8 @@
 /**
- * Represents a power expression of the form coefficient * base^exponent
- * where base is any MathFunction. Enables expressions like sec^2(x),
- * sin^3(x), or (x^2 + 1)^4.
+ * Represents a power expression of the form coefficient * base^exponent where base is any
+ * MathFunction.
  *
  * @author Jovan Nadar
- * @version 1.0
  */
 public class PowerFunction extends MathFunction {
     private MathFunction base;   // the function being raised to a power
@@ -27,9 +25,7 @@ public class PowerFunction extends MathFunction {
         return coefficient * Math.pow(base.evaluate(x), exponent);
     }
 
-    /**
-     * d/dx[f(x)^n] = n * f(x)^(n-1) * f'(x)   <- chain rule + power rule
-     */
+    /** d/dx[f(x)^n] = n * f(x)^(n-1) * f'(x) <- chain rule + power rule */
     public MathFunction getDerivative() {
         // n * f(x)^(n-1)
         MathFunction outerDeriv = new PowerFunction(base, exponent - 1,
@@ -43,11 +39,11 @@ public class PowerFunction extends MathFunction {
     }
 
     /**
-     * ∫f(x)^n dx — only solvable cleanly when base is x (plain variable)
-     * For other bases falls back to null (Taylor handles it)
+     * ∫f(x)^n dx, only solvable cleanly when base is x (plain variable) For other bases
+     * falls back to null (Taylor handles it)
      */
     public MathFunction getIntegral() {
-        // check if base is just plain x — Polynomial([0,1])
+        // check if base is just plain x, Polynomial([0,1])
         if(base instanceof Polynomial) {
             Polynomial p = (Polynomial) base;
             if(p.degree() == 1 && p.getCoefficients().get(0) == 0.0

@@ -3,14 +3,13 @@
  * Write a description of class TaylorProblem here.
  *
  * @author Jovan Nadar
- * @version 1.0
  */
-public class TaylorProblem extends PracticeProblem 
+public class TaylorProblem extends PracticeProblem
 {
     private int degree;
     private double center;
 
-    public TaylorProblem(MathFunction function, double difficulty, 
+    public TaylorProblem(MathFunction function, double difficulty,
                           int degree, double center) {
         super(function, difficulty, ProblemType.TAYLOR_POLYNOMIAL);
         this.degree = degree;
@@ -24,7 +23,7 @@ public class TaylorProblem extends PracticeProblem
 
     public String getPrompt() {
         String type = (center == 0) ? "Maclaurin" : "Taylor (centered at " + center + ")";
-        return "Find the degree " + (degree - 1) + " " + type + 
+        return "Find the degree " + (degree - 1) + " " + type +
                " polynomial for: " + function.toString() +
                "\n(Hint: use * for multiplication, ^ for powers)";
     }
@@ -39,7 +38,7 @@ public class TaylorProblem extends PracticeProblem
         double[] testPoints = {0.01, 0.1, -0.1};
         MathFunction correct = getCorrectAnswer();
         double tolerance = 0.05; // looser for Taylor
-        
+
         for(double x : testPoints) {
             try {
                 double userVal = userAnswer.evaluate(center + x);

@@ -9,13 +9,7 @@ import java.util.Map;
 import javax.sound.sampled.*;
 import java.net.URL;
 
-
-
-
-
-/**
- * Root window that wires together the three panels and owns the question bank.
- */
+/** Root window that wires together the three panels and owns the question bank. */
 public class home extends JFrame {
 
     private final List<Question> allQuestions    = new ArrayList<>();
@@ -40,16 +34,16 @@ public class home extends JFrame {
     private int correctAnswers = 0;
     private int totalAnswered  = 0;
     private JLabel scoreLabel;
-    
+
     private Clip backgroundMusic;
-    
+
     JFrame home;
 
     public home(JFrame launcher) {
         super("Calculus Practice");
-        
+
         this.home = launcher;
-        
+
         JButton backBtn = new JButton("Back");
 
         backBtn.addActionListener(e -> {
@@ -58,8 +52,8 @@ public class home extends JFrame {
             CalcRunner.resumeMusic();
             dispose();
         });
-        
-        
+
+
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(720, 600);
         setMinimumSize(new Dimension(600, 650));
@@ -87,7 +81,7 @@ public class home extends JFrame {
         titlePanel.add(titleIcon, BorderLayout.WEST);
         titlePanel.add(titleText, BorderLayout.CENTER);
 
-        // Panels 
+        // Panels
         difficultyPanel = new difficulty(this);
         questionPanel   = new QuestionPanel();
         controlPanel    = new controls(this);
@@ -101,7 +95,7 @@ public class home extends JFrame {
         topPanel.add(backBtn, BorderLayout.NORTH);
 
         // Main card
-        
+
         JPanel mainCard = new JPanel(new BorderLayout());
         mainCard.add(topPanel, BorderLayout.NORTH);
         mainCard.add(questionPanel, BorderLayout.CENTER);
@@ -119,7 +113,7 @@ public class home extends JFrame {
     }
 
     // Card switching
-    
+
     public void showMainContent() {
         cardLayout.show(cardContainer, "main");
         startMusic();
@@ -128,8 +122,8 @@ public class home extends JFrame {
     // Adaptive question pool
 
     /**
-     * Picks the next question from the unseen pool using PerformanceTracker's
-     * weighted-random selection, adds it to the history, and displays it.
+     * Picks the next question from the unseen pool using PerformanceTracker's weighted-
+     * random selection, adds it to the history, and displays it.
      */
     private void advanceFromPool() {
         Question next = tracker.pickNext(unseenQuestions);
@@ -238,7 +232,7 @@ public class home extends JFrame {
     // Question bank
 
     private void buildQuestionBank() {
-        // Easy – Derivatives
+        // Easy - Derivatives
         allQuestions.add(new Question(
                 "Find the derivative of f(x) = x² *enter just the expression",
                 "2x", "Easy", "Derivatives"));
@@ -249,7 +243,7 @@ public class home extends JFrame {
                 "Find the derivative of f(x) = 7",
                 "0", "Easy", "Derivatives"));
 
-        // Easy – Integrals
+        // Easy - Integrals
         allQuestions.add(new Question(
                 "Evaluate:  ∫ 2x dx  *use C for the constant  *use ^ for powers",
                 "x^2 + C", "Easy", "Integrals"));
@@ -265,12 +259,12 @@ public class home extends JFrame {
                 "Find the derivative of f(x) = e^x * x",
                 "e^x(x+1)", "Medium", "Derivatives"));
 
-        // Medium – Integrals
+        // Medium - Integrals
         allQuestions.add(new Question(
                 "Evaluate:  ∫ (3x^2 + 2x) dx  *use C for the constant",
                 "x^3 + x^2 + C", "Medium", "Integrals"));
 
-        // Hard – Derivatives
+        // Hard - Derivatives
         allQuestions.add(new Question(
                 "Find the derivative of f(x) = ln(x^2 + 1)",
                 "2x/(x^2+1)", "Hard", "Derivatives"));
@@ -278,12 +272,12 @@ public class home extends JFrame {
                 "Find the second derivative of f(x) = x^4 - 3x^2",
                 "12x^2 - 6", "Hard", "Derivatives"));
 
-        // Hard – Integrals
+        // Hard - Integrals
         allQuestions.add(new Question(
                 "Evaluate:  ∫ x * e^x dx  (integration by parts)",
                 "e^x(x-1) + C", "Hard", "Integrals"));
 
-        // Hard – Limits
+        // Hard - Limits
         allQuestions.add(new Question(
                 "Evaluate the limit:  lim(x→0) sin(x) / x",
                 "1", "Hard", "Limits"));
@@ -295,10 +289,7 @@ public class home extends JFrame {
     }
 
     // Helpers
-    /**
-     * Loads logo.png from the project folder and scales it to the given size.
-     * Returns null silently if the file hasn't been added yet.
-     */
+    /** Loads logo.png from the project folder and scales it to the given size. */
     private ImageIcon loadLogo(int width, int height) {
         URL resource = getClass().getResource("logo.png");
         if (resource == null) return null;
@@ -306,7 +297,7 @@ public class home extends JFrame {
                            .getScaledInstance(width, height, Image.SCALE_SMOOTH);
         return new ImageIcon(scaled);
     }
-    
+
     public void startMusic() {
         try {
             URL url = getClass().getResource("WiiTheme.wav");
@@ -320,13 +311,13 @@ public class home extends JFrame {
             System.out.println("Music failed: " + e.getMessage());
         }
     }
-    
+
     public void stopMusic() {
         if(backgroundMusic != null && backgroundMusic.isRunning()) {
             backgroundMusic.stop();
         }
     }
-    
+
     public boolean isMusicPlaying() {
         return backgroundMusic != null && backgroundMusic.isRunning();
     }

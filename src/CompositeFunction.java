@@ -1,16 +1,8 @@
 /**
- * Represents a binary combination of two MathFunctions using one of four
- * operations: ADD, SUBTRACT, MULTIPLY, or DIVIDE.
- *
- * This is the backbone of how complex expressions get built up.
- * For example, sin(x) + x^2 is a CompositeFunction with sin on the left,
- * x^2 on the right, and ADD as the operation.
- *
- * It also handles all the calculus rules that involve two functions:
- * product rule, quotient rule, and sum/difference rule.
+ * Represents a binary combination of two MathFunctions using one of four operations: ADD,
+ * SUBTRACT, MULTIPLY, or DIVIDE.
  *
  * @author Jovan Nadar
- * @version 1.0
  */
 import java.util.*;
 
@@ -20,25 +12,18 @@ public class CompositeFunction extends MathFunction {
     private MathFunction right;  // right side of the expression
     private Operation op;        // which operation connects them
 
-    /**
-     * Builds a composite expression from two functions and an operation.
-     * For example: new CompositeFunction(sin, x^2, ADD) represents sin(x) + x^2
-     */
+    /** Builds a composite expression from two functions and an operation. */
     public CompositeFunction(MathFunction left, MathFunction right, Operation op) {
         this.left = left;
         this.right = right;
         this.op = op;
     }
 
-    /**
-     * Evaluates both sides at x and applies the operation.
-     * Division throws a DomainError instead of returning infinity
-     * so the graphing code can catch it and skip the point cleanly.
-     */
+    /** Evaluates both sides at x and applies the operation. */
     public double evaluate(double x) {
         double l = left.evaluate(x);
         double r = right.evaluate(x);
-        
+
         if(op == Operation.ADD)      return l + r;
         else if(op == Operation.SUBTRACT) return l - r;
         else if(op == Operation.MULTIPLY) return l * r;
@@ -49,24 +34,15 @@ public class CompositeFunction extends MathFunction {
         return 0.0;
     }
 
-    /**
-     * Returns the symbolic derivative using the appropriate calculus rule.
-     *
-     * ADD/SUBTRACT: sum rule - just differentiate each side independently
-     * MULTIPLY: product rule - f'g + fg'
-     * DIVIDE: quotient rule -(f'g - fg') / g^2
-     *
-     * The result is always another CompositeFunction tree, which can itself
-     * be differentiated again if you need higher-order derivatives.
-     */
-    public MathFunction getDerivative() 
+    /** Returns the symbolic derivative using the appropriate calculus rule. */
+    public MathFunction getDerivative()
     {
         // sum/difference rule: (f ± g)' = f' ± g'
         if(op == Operation.ADD || op == Operation.SUBTRACT)
             return new CompositeFunction(left.getDerivative(), right.getDerivative(), op);
-        
+
         // product rule: (fg)' = f'g + fg'
-        else if(op == Operation.MULTIPLY) 
+        else if(op == Operation.MULTIPLY)
         {
             return new CompositeFunction(
                 new CompositeFunction(left.getDerivative(), right, Operation.MULTIPLY),
@@ -74,9 +50,9 @@ public class CompositeFunction extends MathFunction {
                 Operation.ADD
             );
         }
-        
+
         // quotient rule: (f/g)' = (f'g - fg') / g^2
-        else 
+        else
         {
             CompositeFunction numeratorLeft  = new CompositeFunction(left.getDerivative(), right, Operation.MULTIPLY);
             CompositeFunction numeratorRight = new CompositeFunction(left, right.getDerivative(), Operation.MULTIPLY);
@@ -86,13 +62,7 @@ public class CompositeFunction extends MathFunction {
         }
     }
 
-    /**
-     * Returns the symbolic integral where possible.
-     * ADD and SUBTRACT are easy, just integrate each side.
-     * A constant times (or dividing) a function pulls out front.
-     * Other products and quotients don't have general algebraic solutions,
-     * so those return null and let the Taylor series handle it.
-     */
+    /** Returns the symbolic integral where possible. */
     public MathFunction getIntegral() {
         if(op == Operation.ADD || op == Operation.SUBTRACT) {
             MathFunction l = left.getIntegral();
@@ -153,40 +123,35 @@ public class CompositeFunction extends MathFunction {
         return false;
     }
 
-    /**
-     * Returns a readable string like "(sin(x) + x^2)".
-     * Also handles some obvious simplifications so the output
-     * doesn't look messy
-     * and "0 + x" becomes "x".
-     */
+    /** Returns a readable string like "(sin(x) + x^2)". */
     public String toString() {
         String symbol;
         if(op == Operation.ADD)      symbol = " + ";
         else if(op == Operation.SUBTRACT) symbol = " - ";
         else if(op == Operation.MULTIPLY) symbol = " * ";
         else symbol = " / ";
-    
+
         String l = left.toString();
         String r = right.toString();
-    
-        // clean up  multiply cases so output doesn't look messy
+
+        // clean up multiply cases so output doesn't look messy
         if(op == Operation.MULTIPLY) {
             if(l.equals("0") || r.equals("0")) return "0"; // anything times zero is zero
             if(l.equals("1")) return r;  // 1 * f(x) = f(x)
             if(r.equals("1")) return l;  // f(x) * 1 = f(x)
         }
-        
-        // clean up  add cases
+
+        // clean up add cases
         if(op == Operation.ADD) {
             if(l.equals("0")) return r;  // 0 + f(x) = f(x)
             if(r.equals("0")) return l;  // f(x) + 0 = f(x)
         }
-        
-        // clean up  subtract cases
+
+        // clean up subtract cases
         if(op == Operation.SUBTRACT) {
             if(r.equals("0")) return l;  // f(x) - 0 = f(x)
         }
-    
+
         return "(" + l + symbol + r + ")";
     }
 }

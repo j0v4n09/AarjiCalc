@@ -1,9 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 
-/**
- * Top bar with a ButtonGroup toggle for filtering questions by difficulty.
- */
+/** Top bar with a ButtonGroup toggle for filtering questions by difficulty. */
 public class difficulty extends JPanel {
 
     private static final String[] LEVELS = { "All", "Easy", "Medium", "Hard" };
@@ -25,7 +23,7 @@ public class difficulty extends JPanel {
             JToggleButton btn = createToggle(level);
             group.add(btn);
             add(btn);
-            if (level.equals("All")) 
+            if (level.equals("All"))
             {
                 btn.setSelected(true);
             }

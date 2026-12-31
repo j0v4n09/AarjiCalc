@@ -11,11 +11,11 @@ public class TaylorVisualizer extends JFrame {
     private JLabel errorLabel = new JLabel("");
     private JFrame home;
     private Clip backgroundMusic;
-    
+
     public TaylorVisualizer(JFrame launcher) {
-        
+
         this.home = launcher;
-        
+
         JButton backBtn = new JButton("Back");
 
         backBtn.addActionListener(e -> {
@@ -24,8 +24,8 @@ public class TaylorVisualizer extends JFrame {
             CalcRunner.resumeMusic();
             dispose();
         });
-        
-        
+
+
         setTitle("Taylor Series Visualizer");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 800);
@@ -113,11 +113,11 @@ public class TaylorVisualizer extends JFrame {
         controlPanel.add(sliderPanel, BorderLayout.SOUTH);
         controlPanel.add(backBtn, BorderLayout.WEST);
         add(controlPanel, BorderLayout.SOUTH);
-        
+
         startMusic();
         setVisible(true);
     }
-    
+
     public void startMusic() {
         try {
             URL url = getClass().getResource("Wii Shop Channel Main Theme (HQ) 4.wav");

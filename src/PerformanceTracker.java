@@ -12,7 +12,6 @@ import java.util.Map;
  */
 public class PerformanceTracker {
 
-    // topic name -> { totalAttempts, wrongCount }
     private final Map<String, int[]> stats = new HashMap<>();
 
     /**
@@ -28,10 +27,7 @@ public class PerformanceTracker {
         }
     }
 
-    /**
-     * Returns a weight greater than or equal to 1 for the given topic.
-     * Higher weight means the student is struggling more on this topic.
-     */
+    /** Returns a weight greater than or equal to 1 for the given topic. */
     public double struggleWeight(String topic) {
         int[] struggleList = stats.get(topic);
         if (struggleList == null || struggleList[0] == 0) {
@@ -40,12 +36,7 @@ public class PerformanceTracker {
         return 1.0 + (double) struggleList[1] / struggleList[0];
     }
 
-    /**
-     * Picks the next question from the pool using weighted-random selection.
-     * Questions whose topic has a higher struggle weight are more likely
-     * to be chosen, but every topic has a non-zero chance.
-     * if the question pool is emtpy it returns null
-     */
+    /** Picks the next question from the pool using weighted-random selection. */
     public Question pickNext(List<Question> questionPool) {
         if (questionPool.isEmpty()) {
         return null;
@@ -58,8 +49,6 @@ public class PerformanceTracker {
         }
 
         // generates a random number less than the total weight
-        //goes through each question and adds that question's topic's weight to the the cumulative
-        //when it finally reaches a cumulative weight greater than the random number, it delivers that question its on
         double random = Math.random() * totalWeight;
         double cumulative = 0;
         for (Question q : questionPool) {
