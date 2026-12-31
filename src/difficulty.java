@@ -39,7 +39,6 @@ public class difficulty extends JPanel {
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setPreferredSize(new Dimension(80, 28));
 
-        //btn.addActionListener(e -> owner.filterByDifficulty(level));
 
         // Highlight selected state via item listener so color updates immediately
         btn.addItemListener(e -> {

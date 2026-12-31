@@ -17,13 +17,12 @@ public class controls extends JPanel {
         setLayout(new BorderLayout());
         //this adds a slight border to the controls
         setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY));
-        //setBackground(new Color(240, 242, 245));
         setBackground(new Color(173,216,230));
         // ── button to move to the previous question ─────────────────────────────────────────────────────────
         prevButton = makeButton("Previous", new Color(70, 130, 180));
         prevButton.addActionListener(e -> owner.previousQuestion());
 
-        // ── Main controls like resut ──────────────────────────────────────────────────
+        // ── Main controls like reset ──────────────────────────────────────────────────
         resetButton = makeButton("Reset", new Color(120, 120, 120));
         resetButton.addActionListener(e -> owner.resetQuestion());
 

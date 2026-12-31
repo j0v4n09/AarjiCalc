@@ -9,10 +9,8 @@ public class welcome extends JPanel {
 
     public welcome(home owner) {
         setLayout(new GridBagLayout());
-        //setBackground(new Color(255, 250, 150));
         setBackground(new Color(255, 200, 200));
         
-        //a
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.insets = new Insets(12, 20, 12, 20);
