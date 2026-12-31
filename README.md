@@ -19,6 +19,8 @@ javac -d out src/*.java
 java -cp out CalcRunner
 ```
 
+`demo/` runs the same compiled app in a web page, using [CheerpJ](https://cheerpj.com).
+
 `test/CalcTest.java` uses JUnit 5. Background music is not included.
 
 ## Limits

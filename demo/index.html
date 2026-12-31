@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AarjiCalc</title>
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c1f23; background: #e8ebee; }
+      header { padding: 1rem 1.25rem; background: #fff; border-bottom: 1px solid #c3c9cf; }
+      h1 { margin: 0; font-size: 1.25rem; }
+      p { margin: 0.25rem 0 0; max-width: 60rem; }
+      #screen { height: calc(100vh - 9.5rem); min-height: 640px; }
+      #status { padding: 1rem 1.25rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>AarjiCalc</h1>
+      <p>
+        This is the original Java desktop app running in the page. Pick a mode, then type a function such as
+        <code>sin(x^2)</code>. <a href="https://github.com/j0v4n09/AarjiCalc">Source code</a>
+      </p>
+    </header>
+    <p id="status" role="status">Loading Java. The first visit can take up to a minute.</p>
+    <div id="screen"></div>
+    <script type="module">
+      const status = document.getElementById("status");
+      try {
+        await cheerpjInit();
+        cheerpjCreateDisplay(-1, -1, document.getElementById("screen"));
+        setTimeout(() => status.remove(), 15000);
+        await cheerpjRunJar("/app/AarjiCalc.jar");
+      } catch (error) {
+        status.textContent = "Java could not start in this browser. Try Chrome on a computer, or run it from the source code.";
+        console.error(error);
+      }
+    </script>
+  </body>
+</html>
