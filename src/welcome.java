@@ -14,7 +14,7 @@ public class welcome extends JPanel {
         gbc.insets = new Insets(12, 20, 12, 20);
         gbc.anchor = GridBagConstraints.CENTER;
 
-        // ── Logo image ────────────────────────────────────────────────────────
+        // Logo image
         // Loads logo.png from the project folder and scales it to 300 x 300 px
         JLabel logoLabel = new JLabel();
         ImageIcon logoIcon = loadLogo(400, 400);
